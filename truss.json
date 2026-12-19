@@ -1,0 +1,13 @@
+{
+  "nodes": {
+    "N1": {"x": 0.0, "y": 0.0, "fix_x": true, "fix_y": true},
+    "N2": {"x": 4.0, "y": 0.0, "fix_x": false, "fix_y": true},
+    "N3": {"x": 2.0, "y": 3.0, "fix_x": false, "fix_y": false}
+  },
+  "members": [
+    {"name": "M1", "start": "N1", "end": "N2", "E": 200e9, "A": 0.001},
+    {"name": "M2", "start": "N2", "end": "N3", "E": 200e9, "A": 0.001},
+    {"name": "M3", "start": "N3", "end": "N1", "E": 200e9, "A": 0.001}
+  ]
+}
+
