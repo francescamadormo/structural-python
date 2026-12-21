@@ -3,6 +3,12 @@
 A Python solver for plane trusses based on the direct stiffness method.
 The truss (nodes, supports, members and loads) is described in a JSON file, so the same solver can analyse any configuration without changing the code.
  
+## Method
+
+This is a linear (small-displacement) finite element formulation of a pin-jointed truss, solved with the explicit direct stiffness method: the global matrix K is assembled directly from the member stiffness matrices, without an iterative or implicit solution scheme.
+
+Each member is a 1D bar element, so its stiffness integral has a closed-form solution (k = EA/L in local coordinates, transformed to global coordinates via the direction cosines). The element matrices are therefore assembled analytically in `stiffness_matrix()`, not computed by numerical integration (e.g. Gauss quadrature) as would be needed for 2D/3D elements.
+
 ## What it does
  
 - Builds the 4×4 stiffness matrix of each member in global coordinates
