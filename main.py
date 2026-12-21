@@ -6,8 +6,6 @@ json_path = os.path.join(script_dir, "truss.json")
 truss = load_truss(json_path)
 
 if truss is not None:
-    truss.add_load("N3", fy=-10e3) # Apply a downward load of 10 kN at node N3
-
     result = truss.solve()
 
     print("Displacements (m):")
@@ -21,10 +19,15 @@ if truss is not None:
 
     print("\nMember Forces (N):")
     for name, N in result["forces"].items():
-        kind = "tension" if N > 0 else "compression"
+        if abs(N) < 1e-6:
+            kind = "zero-force"
+        elif N > 0:
+            kind = "tension"
+        else:
+            kind = "compression"
         print(f"  {name}: {N:.1f} ({kind})")
 
-    fy = 250e6 # Pa, yield strenght (tipo acciaio S235)
+    fy = 235e6 # Pa, yield strength (tipo acciaio S235)
     util = truss.yield_check(result["forces"], fy)
     print("\nUtilization (|sigma|/fy):")
     for name, u in util.items():

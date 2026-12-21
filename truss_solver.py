@@ -12,7 +12,7 @@ class Node:
         self.fix_x = fix_x
         self.fix_y = fix_y
 
-        """fix_x=False, fix_y=False are both default arguments"""
+        #fix_x=False, fix_y=False are both default arguments
 
     def __repr__(self):
         return f"Node({self.name}, x={self.x}, y={self.y})" #repr controls how Python represents the object when you inspect it
@@ -61,6 +61,8 @@ class Truss:
         self.loads = {} #node name -> (fx, fy), filled in by add_load
 
     def add_node(self, name, x, y, fix_x=False, fix_y=False):
+        if name in self.nodes:
+            raise ValueError(f"Node '{name}' already defined")
         node = Node(name, x, y, fix_x, fix_y)
         self.nodes[name] = node
         return node
@@ -81,7 +83,7 @@ class Truss:
         e.g. N if E is in Pa and A in m^2. Calling this again on the same node adds to, not replaces, any existing load there."""
 
         if node_name not in self.nodes:
-            raise ValueError(f"Node'{node_name}' not defined")
+            raise ValueError(f"Node '{node_name}' not defined")
         fx0, fy0 = self.loads.get(node_name, (0.0, 0.0))
         self.loads[node_name] = (fx0 + fx, fy0 + fy)
 
@@ -94,7 +96,7 @@ class Truss:
 
     def restrained_dofs(self):
         dofs = []                              #starts an empty list of restrained DOFs
-        for name, node in self.nodes.items():  #.items() gives you both the key and the value togethe
+        for name, node in self.nodes.items():  #.items() gives you both the key and the value together
             ix, iy = self.dof_indices(name)
             if node.fix_x:                     #means if this node's x movement is fixed?
                 dofs.append(ix)                #adds this node to the list of restrained DOFs
@@ -149,7 +151,7 @@ class Truss:
         # A mechanism (too few supports or members) makes the reduced matrix singular
         K_ff = K[np.ix_(free, free)]
         if np.linalg.matrix_rank(K_ff) < len(free):
-            raise ValueError("Reduced stiffness matrix is singular: the truss is a mechanism (unstable) (checks supports/members).")
+            raise ValueError("Reduced stiffness matrix is singular: the truss is a mechanism (unstable) (check supports/members).")
        
         u = np.zeros(n_dofs)
         u[free] = np.linalg.solve(K_ff, F[free])  # K_ff pulls out the rows /cols
@@ -207,23 +209,26 @@ class Truss:
         return sum_fx, sum_fy, sum_m
 
         
-def build_truss_from_dict(data):               #this isnt a method, it's a standalone funtion
+def build_truss_from_dict(data):               #this isn't a method, it's a standalone funtion
     """Build a Truss from a dict shaped like the JSON schema (nodes/members).
     Data is expected to be a dict loaded from a JSON file"""
     truss = Truss()
     for name, n in data["nodes"].items():
         truss.add_node(name, n["x"], n["y"], n.get("fix_x", False), n.get("fix_y", False))
-        """n.get("fix_x", False) means: look for the key "fix_x" in the node's dict,
-         and if it's not there, use False as the default value. This way, if a node doesn't specify fix_x or fix_y,
-         it will default to being free in that direction."""
+        #n.get("fix_x", False) means: look for the key "fix_x" in the node's dict,
+        # and if it's not there, use False as the default value. This way, if a node doesn't specify fix_x or fix_y,
+        # it will default to being free in that direction.
     for m in data["members"]:                  #m is a whole dictionary representing one member's data
         section = Section(m["name"], m["A"])
         truss.add_member(m["name"], m["start"], m["end"], m["E"], section)
+    # Loads are optional: if the file has no "loads" section, the truss is simply unloaded. If it does, we add them.
+    for node_name, load in data.get("loads", {}).items():
+        truss.add_load(node_name, load.get("fx", 0.0), load.get("fy", 0.0))
     return truss
 
 def load_truss(filepath):
     """Load a Truss from a JSON file. Returns None and prints a message on failure."""
-    try:                                                #try/except introduce error handling
+    try:                                                #try/except introduces error handling
         with open(filepath, "r") as f:                  #"r" opens a file for reading
             data = json.load(f)
     except FileNotFoundError:                           #if the open() fails don't crash, print this instead
