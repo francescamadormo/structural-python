@@ -5,9 +5,9 @@ The truss (nodes, supports, members and loads) is described in a JSON file, so t
  
 ## Method
 
-This is a linear (small-displacement) finite element formulation of a pin-jointed truss, solved with the explicit direct stiffness method: the global matrix K is assembled directly from the member stiffness matrices, without an iterative or implicit solution scheme.
+Linear static analysis of a pin-jointed plane truss with the direct stiffness method, a linear finite element formulation with small displacements. The global stiffness matrix K is assembled directly from the member stiffness matrices, and since the problem is linear the displacements are found by solving a single linear system K·u = F, with no iteration.
 
-Each member is a 1D bar element, so its stiffness integral has a closed-form solution (k = EA/L in local coordinates, transformed to global coordinates via the direction cosines). The element matrices are therefore assembled analytically in `stiffness_matrix()`, not computed by numerical integration (e.g. Gauss quadrature) as would be needed for 2D/3D elements.
+Each member is a 1D bar element, so its stiffness has a closed-form expression (k = EA/L in local coordinates, transformed to global coordinates through the direction cosines). The element matrices are therefore written analytically in `stiffness_matrix()`, not computed by numerical integration (e.g. Gauss quadrature) as would be needed for 2D/3D elements.
 
 ## What it does
  
@@ -27,13 +27,13 @@ Each member is a 1D bar element, so its stiffness integral has a closed-form sol
 | `truss.json` | The data of one specific truss: geometry, supports, members, loads |
 | `main.py` | Loads the JSON, runs the analysis and prints the results |
 | `test_truss_solver.py` | Unit tests: results checked against the hand calculation |
- 
+
 ## How to run
  
-Requires Python 3 and NumPy.
+Requires Python 3. The dependencies (NumPy, pytest) are listed in `requirements.txt`.
  
 ```bash
-pip install numpy
+python -m pip install -r requirements.txt
 python main.py
 ```
  
@@ -77,8 +77,7 @@ The full calculation is in [hand_calculation.pdf](hand_calculation.pdf).
 The comparison above is automated in `test_truss_solver.py`, together with checks on equilibrium, unstable trusses, zero-force members and input errors. Run them with:
  
 ```bash
-pip install pytest
-pytest
+python -m pytest
 ```
  
 ## Limitations
