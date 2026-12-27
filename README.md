@@ -87,5 +87,5 @@ python -m pytest
  
 ## Notes
  
-Developed with the help of an AI coding assistant. Structural model, test cases and validation against hand calculations by Francesca Madormo.
+Developed with the help of an AI coding assistant. Structural model and validation against hand calculations by Francesca Madormo.
  
